@@ -1,114 +1,44 @@
-\# Fiber-Sound
-
-
+# Fiber-Sound
 
 Sintetizzatore musicale ottico-digitale ispirato al Theremin, progettato e realizzato come progetto di tesi per il Corso di Laurea in Ingegneria Informatica (Università Mercatorum).
 
+**Autore:** Luca Consiglio (`lucasct30`)  
+**Relatore:** Prof. Mauro Bellone  
+**Repository ufficiale:** `acs-vlab-um/Fiber-Sound`
 
+---
 
-\*\*Autore:\*\* Luca Consiglio (`lucasct30`)  
+## Descrizione del progetto
 
-\*\*Relatore:\*\* Prof. Mauro Bellone  
+**Fiber-Sound** sostituisce il tradizionale rilevamento capacitivo a radiofrequenza del Theremin classico con un canale ottico schermato. La variazione di intensità di un fascio luminoso viene rilevata da una fotoresistenza, acquisita in forma digitale tramite microcontrollore e convertita in tempo reale in un flusso audio continuo su PC tramite un motore di sintesi sviluppato in C++.
 
-\*\*Repository ufficiale:\*\* `acs-vlab-um/Fiber-Sound`
+### Architettura del sistema
 
+1. **Stadio ottico-analogico:** sorgente luminosa convogliata lungo una guaina scura schermante verso il modulo sensore **KY-018** (fotoresistenza LDR in configurazione a partitore resistivo) per isolare la lettura dalla luce ambientale diffusa.
+2. **Acquisizione e trasmissione seriale:** scheda **Arduino UNO R4 WiFi** con convertitore ADC configurato a **12 bit** (valori compresi tra `0` e `4095`), campionamento periodico ogni **5 ms** e invio dei dati su porta seriale USB a **115200 baud**.
+3. **Motore di sintesi audio (PC):** applicazione console multithread in **C++** per Windows (`FiberSoundSynth`) con filtro passa-basso esponenziale (**EMA**), mappatura lineare della frequenza e generazione continua dell'onda sinusoidale tramite API **Windows Multimedia (`winmm`)** con doppio buffering.
 
+---
 
-\---
+## Struttura del repository
 
+* `FiberSoundSynth.ino/` — Sketch firmware per Arduino UNO R4 WiFi (configurazione ADC a 12 bit e trasmissione seriale).
+* `FiberSoundSynth/` — Soluzione e codice sorgente C++ (`FiberSoundSynth.cpp`) del sintetizzatore audio real-time per Windows.
 
+---
 
-\## Descrizione del progetto
+## Requisiti e utilizzo
 
+### Hardware
+* Arduino UNO R4 WiFi
+* Modulo fotoresistenza KY-018 (collegato al pin analogico `A0`)
+* Sorgente luminosa e guida ottica schermata
 
+### Software
+* **Arduino IDE** (per caricare `FiberSoundSynth.ino.ino` sulla scheda)
+* **Visual Studio 2022** su Windows (per compilare ed eseguire `FiberSoundSynth.sln`)
 
-\*\*Fiber-Sound\*\* sostituisce il tradizionale rilevamento capacitivo a radiofrequenza del Theremin classico con un canale ottico schermato. La variazione di intensità di un fascio luminoso viene rilevata da una fotoresistenza, acquisita in forma digitale tramite microcontrollore e convertita in tempo reale in un flusso audio continuo su PC tramite un motore di sintesi sviluppato in C++.
-
-
-
-\### Architettura del sistema
-
-1\. \*\*Stadio ottico-analogico:\*\* sorgente luminosa convogliata lungo una guaina scura schermante verso il modulo sensore \*\*KY-018\*\* (fotoresistenza LDR in configurazione a partitore resistivo) per isolare la lettura dalla luce ambientale diffusa.
-
-2\. \*\*Acquisizione e trasmissione seriale:\*\* scheda \*\*Arduino UNO R4 WiFi\*\* con convertitore ADC configurato a \*\*12 bit\*\* (`0–4095`) sul pin analogico `A0` e invio dei campioni su porta seriale a \*\*115200 baud\*\*.
-
-3\. \*\*Motore DSP e sintesi audio (Host C++):\*\* applicazione desktop (`FiberSoundSynth.cpp`) su Windows con gestione multithread, filtraggio esponenziale a media mobile (`EMA`), interpolazione continua di frequenza e guadagno (`AUDIO\_SLEW`) e riproduzione PCM a \*\*44100 Hz\*\* tramite API `waveOut` su coda circolare di buffer.
-
-
-
-\---
-
-
-
-\## Componenti hardware
-
-
-
-\* 1x Scheda \*\*Arduino UNO R4 WiFi\*\*
-
-\* 1x Modulo sensore fotoresistenza \*\*KY-018\*\* (LDR)
-
-\* 1x Sorgente luminosa e guaina scura schermante per il percorso ottico
-
-\* Breadboard, cavetti jumper e cavo USB di collegamento al PC
-
-
-
-\---
-
-
-
-\## Struttura del repository
-
-
-
-\* `Arduino/` \*(o file `.ino`)\* – Firmware per Arduino UNO R4 WiFi (lettura ADC a 12 bit su `A0` e trasmissione seriale a 115200 baud).
-
-\* `FiberSoundSynth.cpp` – Applicazione host in C++ per acquisizione seriale, filtraggio numerico e sintesi audio PCM in tempo reale tramite `winmm` (`waveOut`).
-
-\* `README.md` – Documentazione introduttiva e istruzioni d'uso del prototipo.
-
-
-
-\---
-
-
-
-\## Configurazione e avvio
-
-
-
-\### 1. Lato Microcontrollore (Arduino UNO R4 WiFi)
-
-1\. Collegare il modulo `KY-018` alla scheda (`VCC` a `5V`, `GND` a `GND`, uscita segnale `S` al pin analogico `A0`).
-
-2\. Aprire lo sketch nell'IDE di Arduino, selezionare la scheda \*\*Arduino UNO R4 WiFi\*\* e la relativa porta `COM`.
-
-3\. Caricare il firmware sulla scheda (baud rate impostato a `115200`).
-
-
-
-\### 2. Lato Host Windows (Motore Audio C++)
-
-1\. Verificare nel codice (`FiberSoundSynth.cpp`) che il nome della porta seriale corrisponda a quello assegnato ad Arduino (es. `COM5`).
-
-2\. Compilare il sorgente in \*\*Visual Studio 2022\*\* (o tramite compilatore MSVC/MinGW assicurandosi di collegare la libreria di sistema `winmm.lib`).
-
-3\. Avviare l'eseguibile con la scheda collegata via USB e modulare il fascio luminoso per controllare l'altezza sonora.
-
-
-
-\---
-
-
-
-\## Sviluppi futuri
-
-
-
-\* Aggiunta di un controllo dedicato per il volume tramite potenziometro su secondo ingresso analogico (`A1`).
-
-\* Introduzione di forme d'onda selezionabili, inviluppi ed effetti DSP aggiuntivi.
-
-\* Calibrazione automatica delle soglie di luminosità all'avvio e integrazione in un contenitore schermato dedicato.
-
+### Avvio rapido
+1. Caricare lo sketch `FiberSoundSynth.ino.ino` su **Arduino UNO R4 WiFi** e verificare la porta COM assegnata dal sistema (es. `COM3`).
+2. Aprire `FiberSoundSynth/FiberSoundSynth.sln` in **Visual Studio 2022**, verificare il nome della porta seriale nel sorgente C++ se diverso da quello predefinito, quindi compilare ed eseguire in modalità **Release** o **Debug** (`x64`).
+3. Modulare il fascio luminoso lungo il canale ottico per controllare in tempo reale la frequenza sonora generata.
